@@ -1,12 +1,25 @@
 # Joint Mint22 / Fedora44 prerelease
 
-Suite `0.1.0-alpha.7+dante.1` publishes two installable archives under
-one version,with a combined SHA256SUMS. The DEB archive targets Mint 22.x amd64. The RPM archive targets Fedora 44 x86_64.
+Suite `0.1.0-alpha.8+release.1` supplies two installable archives and a combined
+`SHA256SUMS`. The DEB archive targets Mint 22.x amd64. The RPM archive targets
+Fedora 44 x86_64.
+
+## What's new
+
+- The driver and shared host add Digiface Dante Phones submix storage and
+  Loopback, original Babyface Instrument and Loopback, and shared live input
+  recovery improvements.
+- TotalMixLike adds stereo bank operations, refinements to ARC and channel
+  settings, a two-row FX layout, line reference choices and Room EQ feedback.
+- Workspace recall restores Matrix positions in the saved design. Late
+  sidebar events check that their mixer window is still active.
+- Mint and Fedora installation tests upgrade from the same public alpha.7
+  release. The required `bundle` check covers both build and lifecycle jobs.
 
 ## Source and payload contract
 
-The driver and shared host packages are alpha.30+dante.1. TotalMixLike is
-alpha.97+dante.1. The exact final commits,package versions,asset URLs,
+The driver and shared host packages are alpha.37+release.1. TotalMixLike is
+alpha.119+release.1. The exact final commits, package versions, asset URLs,
 runtime/control source inputs and hashes belong in `components.lock.json`.
 Do not substitute a package from a different source or a CI-only GUI build.
 
@@ -33,9 +46,9 @@ automatic USB reset,firmware update,DSP profile replay or reboot.
 3. Pin those three packages in the lock and vendor their exact bytes. Source
    repositories remain private;the distribution can rebuild without private
    source credentials.
-4. Run installer/unit checks and the real Mint/Fedora package lifecycle checks
-   locally inside isolated VM containers. Public distribution GitHub checks
-   remain hosted,not self-hosted runners exposed to untrusted pull requests.
+4. Run installer, upgrade and removal checks on disposable Mint and Fedora VMs.
+   The public GitHub workflow runs its isolated package transaction tests on
+   hosted runners.
 5. Verify package identities,hashes,full mixer payload and both archive contents.
    Review combined integration before updating main without a force push.
 6. Tag the exact published sources. A tag workflow stages a draft;publish only

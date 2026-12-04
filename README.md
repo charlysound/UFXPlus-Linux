@@ -31,23 +31,25 @@ the mixer and stop the RME user services before an upgrade. This is intentional:
 replacing files does not reload an already-running owner or an app-local runtime.
 Declining optional service startup leaves activation to you.
 
-## What's new in alpha.7
+## What's new in alpha.8
 
-Suite `0.1.0-alpha.7+dante.1` includes one archive for Linux Mint 22.x
+Suite `0.1.0-alpha.8+release.1` includes one archive for Linux Mint 22.x
 and one for Fedora 44 under the same release.
 
 | Component | Version |
 | --- | --- |
-| Legacy UFX+ USB3 package | `0.1.0~alpha.30+dante.1` |
-| Shared RME Linux host/settings | `0.1.0~alpha.30+dante.1` |
-| TotalMixLike mixer | `0.2.0~alpha.97+dante.1` |
+| Legacy UFX+ USB3 package | `0.1.0~alpha.37+release.1` |
+| Shared RME Linux host/settings | `0.1.0~alpha.37+release.1` |
+| TotalMixLike mixer | `0.2.0~alpha.119+release.1` |
 
-- Digiface Dante USB Settings follows the native availability rules for the
-  Ethernet mode display, Preferred Leader and Isochronous Transfer.
-- Mixer control waits for the selected current USB attachment on reconnect.
-- Dante USB startup includes the native empty-transfer recovery timing.
-- The mixer package includes the matching shared audio/MIDI runtime and
-  control helper.
+- Digiface Dante gains standalone Phones submix storage and output Loopback.
+- The original Babyface gains Instrument and Loopback controls. The shared
+  runtime improves recovery from live input faults.
+- TotalMixLike adds stereo bank operations, two-row FX controls, line reference
+  choices and Room EQ feedback, with further ARC and channel capability fixes.
+- Mixer workspaces restore Matrix scroll positions at the saved design and
+  scale. The sidebar checks its window owner when handling late layout events.
+- Both installers use the same pinned runtime and matching control helper.
 
 `components.lock.json` records the exact source revisions, package versions
 and checksums.
@@ -60,8 +62,8 @@ Corrections are shared where relevant; hardware-specific capabilities are
 not copied between unrelated families.
 
 The software CI uses isolated local Linux VMs for the private component
-repositories. Mint and Fedora archive/lifecycle checks are also run locally
-inside the VM; the public distribution retains its hosted GitHub checks.
+repositories. Mint 22 and Fedora 44 run their package lifecycle in local VMs.
+The public distribution's hosted `bundle` check requires both distributions.
 No USB controller or audio interface is passed into a CI VM.
 
 Retained live tests include UFX+ playback, simultaneous existing owners at

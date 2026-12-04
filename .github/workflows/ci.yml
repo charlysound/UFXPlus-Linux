@@ -2,7 +2,7 @@ name: Build and verify suite
 
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -85,13 +85,14 @@ jobs:
   bundle:
     name: bundle
     if: always()
-    needs: [mint-archive, mint-lifecycle]
+    needs: [mint-archive, mint-lifecycle, fedora-bundle]
     runs-on: ubuntu-24.04
     steps:
-      - name: Require both Mint build and lifecycle tests
+      - name: Require the Mint and Fedora build and lifecycle checks
         run: |
           test '${{ needs.mint-archive.result }}' = success
           test '${{ needs.mint-lifecycle.result }}' = success
+          test '${{ needs.fedora-bundle.result }}' = success
 
   fedora-bundle:
     runs-on: ubuntu-24.04
