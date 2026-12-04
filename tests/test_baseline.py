@@ -24,7 +24,9 @@ class CachedBaseline(unittest.TestCase):
 
     def test_published_baselines_are_pinned_and_platform_specific(self):
         for url in (baseline.URL,baseline.MINT_URL):
-            self.assertIn('v0.1.0-alpha.5%2Bdevices.35/',url)
+            self.assertIn('v0.1.0-alpha.7%2Bdante.1/',url)
+        self.assertTrue(baseline.URL.endswith('_fedora44_x86_64.tar.gz'))
+        self.assertTrue(baseline.MINT_URL.endswith('_amd64.tar.gz'))
         self.assertRegex(baseline.SHA256,r'^[0-9a-f]{64}$')
         self.assertRegex(baseline.MINT_SHA256,r'^[0-9a-f]{64}$')
         self.assertNotEqual(baseline.SHA256,baseline.MINT_SHA256)

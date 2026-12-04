@@ -8,13 +8,13 @@ import tarfile
 import urllib.request
 
 URL = ('https://github.com/charlysound/UFXPlus-Linux/releases/download/'
-       'v0.1.0-alpha.5%2Bdevices.35/'
-       'ufxplus-linux-suite_0.1.0-alpha.5%2Bdevices.35_fedora44_x86_64.tar.gz')
-SHA256 = '95cea9cddbc2e402c7ada15dda0a8cf2c19e0a454756fa8988634c1fecf67cf3'
+       'v0.1.0-alpha.7%2Bdante.1/'
+       'ufxplus-linux-suite_0.1.0-alpha.7%2Bdante.1_fedora44_x86_64.tar.gz')
+SHA256 = 'a016cd60c209d86cf7321c7e1f7d7d9c1f53c216d5b0886dcfc18449bfbe7e1e'
 MINT_URL = ('https://github.com/charlysound/UFXPlus-Linux/releases/download/'
-            'v0.1.0-alpha.5%2Bdevices.35/'
-            'ufxplus-linux-suite_0.1.0-alpha.5%2Bdevices.35_amd64.tar.gz')
-MINT_SHA256 = '5a7ba7362de68e8ed227ab7b2ee26db8b5d3ea07ca29705c1c12a15078a7bf24'
+            'v0.1.0-alpha.7%2Bdante.1/'
+            'ufxplus-linux-suite_0.1.0-alpha.7%2Bdante.1_amd64.tar.gz')
+MINT_SHA256 = '49e312b992f0a3ab2fd36f817af7d504e8fb0a9d74b78f75be958008133324a9'
 
 
 def verified_bytes(archive, url, digest):
