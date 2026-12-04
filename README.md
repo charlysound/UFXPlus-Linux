@@ -13,6 +13,15 @@ with a Linux implementation. The goal includes every sample rate the reference s
 interface in its applicable native USB and clock modes.
 TotalMixLike follows the TotalMix FX mixer workflow. The current Linux release is an alpha. [RME’s driver reference](https://rme-audio.de/fireface-ufx.html)
 
+UFX+ Linux takes its name from the **RME Fireface UFX+**, the first interface
+used for testing. The suite also supports these hardware-tested interfaces.
+
+- **RME Digiface Dante**
+- **Original RME Babyface**
+
+Additional native RME USB profiles are at different stages of development.
+The table below gives the scope of the hardware tests.
+
 ## Devices and current qualification
 
 These three interfaces have been exercised on physical hardware across several
