@@ -18,6 +18,22 @@ Fedora 44 x86_64.
 - Mint and Fedora installation tests upgrade from the same public alpha.7
   release. The required `bundle` check covers both build and lifecycle jobs.
 
+## Standalone TotalMixLike for Mint 22 and Fedora 44
+
+[Download `TotalMixLike_0.2.0-alpha.119+release.1_linux-x86_64`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.8%2Brelease.2/TotalMixLike_0.2.0-alpha.119%2Brelease.1_linux-x86_64).
+This x86_64 executable opens the offline mixer with the system GTK 4, ALSA and
+X11 libraries. The same file passed launch tests on Linux Mint 22 and Fedora 44
+with the suite removed. Use the suite archives and installed launcher for live
+RME audio, MIDI and control.
+
+```sh
+chmod +x 'TotalMixLike_0.2.0-alpha.119+release.1_linux-x86_64'
+./TotalMixLike_0.2.0-alpha.119+release.1_linux-x86_64 --offline-mixer 12345678 --offline-model ffufxp
+```
+
+SHA-256: `f68f346ffd82b8d53155a2a267759c61cb19c9710d5e116bf03fe438ef52a5fb`.
+The two suite archive checksums are listed in `SHA256SUMS`.
+
 ## Source and payload contract
 
 The driver and shared host packages are alpha.37+release.1. TotalMixLike is
