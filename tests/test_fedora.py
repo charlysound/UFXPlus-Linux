@@ -65,6 +65,36 @@ class FedoraTests(unittest.TestCase):
             with patch.object(installer.subprocess,'check_output',return_value='other\t1\t1.fc44\tx86_64'):
                 with self.assertRaisesRegex(ValueError,'RPM identity mismatch'):installer.verify(root)
 
+    def test_installer_preserves_kernel_packages_across_removal_and_install(self):
+        names = ('ufxplus-driver', 'rme-native-host', 'oscmix-ufxplus')
+        manifest = {'packages': {name: {'name': name, 'file': name + '.rpm'} for name in names}}
+        default = '/boot/vmlinuz-existing'
+        successful_probe = SimpleNamespace(returncode=1)
+        for arguments in (['--uninstall'], ['--allow-downgrade']):
+            with self.subTest(arguments=arguments):
+                with (
+                    patch.object(sys, 'argv', ['install.py', *arguments]),
+                    patch.object(installer, 'verify', return_value=manifest),
+                    patch.object(installer, 'preflight', return_value=Path('fixture')),
+                    patch.object(installer, 'backup', return_value=Path('fixture-backup')),
+                    patch.object(installer.os, 'geteuid', return_value=1000),
+                    patch.object(installer.shutil, 'which', return_value='/usr/sbin/grubby'),
+                    patch.object(installer.subprocess, 'check_output', return_value=default),
+                    patch.object(installer.Path, 'is_file', return_value=True),
+                    patch.object(installer.subprocess, 'run', return_value=successful_probe) as run,
+                ):
+                    self.assertEqual(installer.main(), 0)
+                    commands = [call.args[0] for call in run.call_args_list]
+                    if arguments == ['--uninstall']:
+                        self.assertIn(['sudo', '/usr/bin/dnf', 'remove', '-y', '--noautoremove', *names], commands)
+                    else:
+                        packages = [str(installer.ROOT / 'packages' / (name + '.rpm')) for name in names]
+                        expected = ['sudo', '/usr/bin/dnf', 'install', '-y', '--setopt=installonly_limit=0',
+                                    '--allow-downgrade', *packages]
+                        self.assertIn(expected, commands)
+                        restore = ['sudo', '/usr/sbin/grubby', '--set-default', default]
+                        self.assertGreater(commands.index(restore), commands.index(expected))
+
     def test_release_payload_extraction_rejects_symlinks_and_traversal(self):
         for bad in ('../outside','usr/bin/link'):
             with self.subTest(bad=bad),tempfile.TemporaryDirectory() as temporary:

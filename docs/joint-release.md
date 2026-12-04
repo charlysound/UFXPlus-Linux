@@ -1,6 +1,6 @@
 # Joint Mint22 / Fedora44 prerelease
 
-Suite `0.1.0-alpha.8+release.1` supplies two installable archives and a combined
+Suite `0.1.0-alpha.8+release.2` supplies two installable archives and a combined
 `SHA256SUMS`. The DEB archive targets Mint 22.x amd64. The RPM archive targets
 Fedora 44 x86_64.
 
@@ -13,6 +13,8 @@ Fedora 44 x86_64.
   settings, a two-row FX layout, line reference choices and Room EQ feedback.
 - Workspace recall restores Matrix positions in the saved design. Late
   sidebar events check that their mixer window is still active.
+- Fedora preserves the installed kernels and original boot default during suite
+  transactions, including when DNF needs to add a newer kernel for DKMS.
 - Mint and Fedora installation tests upgrade from the same public alpha.7
   release. The required `bundle` check covers both build and lifecycle jobs.
 

@@ -74,7 +74,10 @@ def main():
             raise ValueError(unit+' is active; stop audio before upgrading')
     if args.uninstall:
         saved=backup();print('Settings backup: '+str(saved),flush=True)
-        subprocess.run(['sudo','/usr/bin/dnf','remove','-y',*[p['name'] for p in manifest['packages'].values()]],check=True)
+        # Kernel support dependencies belong to the system after removing RME.
+        # Removing them here can force another kernel selection on reinstall.
+        subprocess.run(['sudo','/usr/bin/dnf','remove','-y','--noautoremove',
+                        *[p['name'] for p in manifest['packages'].values()]],check=True)
         subprocess.run(['systemctl','--user','daemon-reload'],check=True)
         print('Suite removed. Settings preserved; final host removal cleaned its DKMS registrations.')
         return 0
@@ -88,7 +91,9 @@ def main():
     kernel_trees=Path('/usr/src/kernels')
     before_trees=set(kernel_trees.iterdir()) if kernel_trees.exists() else set()
     if not build.is_file():print('The running kernel has no development tree. DNF may install a newer complete kernel for DKMS; audio will require booting that kernel. No reboot is performed.',flush=True)
-    command=['sudo','/usr/bin/dnf','install','-y']
+    # DNF may resolve DKMS against a newer matching kernel package. Keep the
+    # current boot entry available even when it would be pruned by DNF.
+    command=['sudo','/usr/bin/dnf','install','-y','--setopt=installonly_limit=0']
     command.append('--allow-downgrade' if args.allow_downgrade else '--no-allow-downgrade')
     command += [str(ROOT/'packages'/p['file']) for p in manifest['packages'].values()]
     if not build.is_file():command += ['kernel','kernel-modules','kernel-modules-extra']
