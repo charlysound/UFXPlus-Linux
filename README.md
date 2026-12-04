@@ -9,24 +9,28 @@ for controlling its hardware mixer.
 This independent project uses the macOS **RME USB Series driver 3.39**
 (`driver_usb_mac_339`, `RMEFirefaceUSB`) as its behavioral reference. The goal
 is to reproduce the native USB audio, MIDI, clocking and device-control behavior
-with a Linux implementation. TotalMixLike follows the TotalMix FX mixer
-workflow. The current Linux release is an alpha. [RME’s driver reference](https://rme-audio.de/fireface-ufx.html)
+with a Linux implementation. The goal includes every sample rate the reference supports for each
+interface in its applicable native USB and clock modes.
+TotalMixLike follows the TotalMix FX mixer workflow. The current Linux release is an alpha. [RME’s driver reference](https://rme-audio.de/fireface-ufx.html)
 
 ## Devices and current qualification
 
-These three interfaces have been exercised on physical hardware. Examples below
-come from bounded tests across development releases.
+These three interfaces have been exercised on physical hardware across several
+development releases. The sample rates below describe those tests. The device
+profile, transport and clock mode determine available rates and active channels.
 
 | Tested interface | Examples of hardware checks |
 | --- | --- |
-| **RME Fireface UFX+** | USB playback at 48 kHz, ALSA and MIDI registration, PipeWire playback links to analog outputs 1 and 2, and live mixer selection. |
-| **RME Digiface Dante** | USB capture and playback at 48 kHz, plus separate tests of stereo reception and transmission on an external Dante network. |
-| **Original RME Babyface** | Simultaneous ALSA capture and playback at 44.1 kHz on Fedora 44, with 10 capture and 12 playback channels and MIDI ports present. |
+| **RME Fireface UFX+** | ALSA capture and playback at 44.1, 48, 88.2, 96, 176.4 and 192 kHz. Separate checks covered MIDI registration, PipeWire playback links and live mixer selection. |
+| **RME Digiface Dante** | USB capture and playback at 44.1, 48, 88.2, 96, 176.4 and 192 kHz across two campaigns. Separate tests exercised stereo Dante-network reception and transmission at 48 kHz. |
+| **Original RME Babyface** | Hardware rate changes and ALSA capture at 44.1, 88.2 and 192 kHz. A separate Fedora 44 test exercised simultaneous capture and playback at 44.1 kHz. |
 
-The original Babyface is the model covered by this table. Availability of
-controls and channels depends on the interface, firmware, rate and clock mode.
-The current scope is RME's native USB mode. The listed checks cover specific
-streams, rates and operations. [Fedora hardware test details](docs/fedora-qualification.md#executed-checks--26-october-2026)
+The UFX+ macOS reference also lists 32, 64 and 128 kHz. End-to-end Linux
+qualification for those three rates remains open in the retained hardware
+evidence. [UFX+ manual, §§15.3–15.4](https://rme-audio.de/downloads/fface_ufxplus_e.pdf#page=39)
+
+Availability of controls and ports depends on the interface, firmware, rate
+and clock mode. [Fedora hardware test details](docs/fedora-qualification.md#executed-checks--26-october-2026)
 
 ## Download and install
 
