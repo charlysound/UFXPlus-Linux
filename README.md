@@ -33,7 +33,7 @@ Declining optional service startup leaves activation to you.
 
 ## What's new in alpha.8
 
-Suite `0.1.0-alpha.8+release.1` includes one archive for Linux Mint 22.x
+Suite `0.1.0-alpha.8+release.2` includes one archive for Linux Mint 22.x
 and one for Fedora 44 under the same release.
 
 | Component | Version |
@@ -50,6 +50,8 @@ and one for Fedora 44 under the same release.
 - Mixer workspaces restore Matrix scroll positions at the saved design and
   scale. The sidebar checks its window owner when handling late layout events.
 - Both installers use the same pinned runtime and matching control helper.
+- Fedora retains installed kernels and the existing boot default during package
+  installation, upgrade and removal.
 
 `components.lock.json` records the exact source revisions, package versions
 and checksums.
