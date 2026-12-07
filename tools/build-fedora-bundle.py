@@ -99,6 +99,7 @@ def build(output, fedora):
         common = payloads['host']/'usr/lib/rme-native-host/install/rme_kernel_lifecycle.py'
         if digest(common) != manifest['components']['host']['build_inputs']['shared_lifecycle_sha256']:
             raise ValueError('Shared lifecycle guard differs from the pinned host')
+        (common.parent/'prepare-debian-kernel').unlink(missing_ok=True)
         native_rule=payloads['mixer']/'usr/lib/udev/rules.d/70-rme-native.rules'
         native_rule.parent.mkdir(parents=True,exist_ok=True)
         # Preserve the exact permission policy shipped in the alpha.4 adapter;

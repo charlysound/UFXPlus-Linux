@@ -107,6 +107,7 @@ class FedoraTests(unittest.TestCase):
             patch.object(installer, 'backup', return_value=Path('fixture-backup')),
             patch.object(installer.os, 'geteuid', return_value=1000),
             patch.object(installer.shutil, 'which', return_value=None),
+            patch.object(installer.Path, 'is_file', lambda path: path == installer.ALSA_TOOL),
             patch.object(installer.subprocess, 'run', return_value=SimpleNamespace(returncode=1)) as run,
         ):
             self.assertEqual(installer.main(), 0)
@@ -115,6 +116,7 @@ class FedoraTests(unittest.TestCase):
                        '--allow-downgrade', *[str(installer.ROOT / 'packages' / p['file'])
                                                for p in manifest['packages'].values()]], commands)
         self.assertFalse(any('/usr/libexec/ufxplus-linux/fedora-admin' in command for command in commands))
+        self.assertIn(['/usr/bin/rme-kernel-alsa', '--status'], commands)
 
     def test_release_payload_extraction_rejects_symlinks_and_traversal(self):
         for bad in ('../outside','usr/bin/link'):

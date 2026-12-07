@@ -12,6 +12,7 @@ import subprocess
 import tarfile
 
 ROOT=Path(__file__).resolve().parents[1]
+ALSA_TOOL=Path('/usr/bin/rme-kernel-alsa')
 UNITS=('ufxplus-driver.service','ufxplus-midi.service','rme-native-devices.service','oscmix-with-driver.service')
 
 def verify(root=ROOT):
@@ -112,7 +113,8 @@ def main():
     print('Three RPM packages installed. Audio services have not been started.',flush=True)
     if pipewire_only:
         print('Start PipeWire audio: systemctl --user enable --now rme-native-devices.service')
-        print('For a hardware ALSA card, install exact kernel-devel, then run sudo /usr/libexec/ufxplus-linux/fedora-admin while audio is stopped.')
+        if not ALSA_TOOL.is_file():
+            print('For a hardware ALSA card, install exact kernel-devel, then run sudo /usr/libexec/ufxplus-linux/fedora-admin while audio is stopped.')
     elif build.is_file():
         subprocess.run(['sudo','/usr/libexec/ufxplus-linux/fedora-admin'],check=True)
         print('Start audio: systemctl --user enable --now rme-native-devices.service')
@@ -127,6 +129,11 @@ def main():
             subprocess.run(['sudo','/usr/libexec/ufxplus-linux/fedora-admin','--kernel',candidates[0].name,'--no-load'],check=True)
             print('Native ALSA is prepared for '+candidates[0].name+'. The existing default boot entry is preserved. Select the prepared kernel when ready to reboot, then run sudo /usr/libexec/ufxplus-linux/fedora-admin before starting audio.')
         else:print('Audio activation still requires exact kernel-devel for '+platform.release()+'. After installing it, run sudo /usr/libexec/ufxplus-linux/fedora-admin.')
+    if ALSA_TOOL.is_file():
+        status = subprocess.run([str(ALSA_TOOL), '--status']).returncode
+        if status:
+            print('Could not check the audio setup.')
+        print('To prepare hardware ALSA later with matching kernel-devel installed and RME audio stopped: sudo rme-kernel-alsa --prepare')
     return 0
 
 if __name__=='__main__':
