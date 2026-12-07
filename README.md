@@ -22,6 +22,47 @@ used for testing. The suite also supports these hardware-tested interfaces.
 Additional native RME USB profiles are at different stages of development.
 The table below gives the scope of the hardware tests.
 
+## Install with an AI assistant
+
+Copy the prompt below into Claude Code, Codex, or another AI assistant with
+terminal access on the Linux machine where you want to install the suite.
+
+```text
+Install or update the complete UFX+ Linux suite on this machine, including the
+native RME USB audio and MIDI driver, RME USB Settings, and TotalMixLike. Use
+your terminal tools to perform the installation and verify it.
+
+1. Confirm your terminal is on the intended machine. Identify the distribution
+   and version, CPU architecture, running kernel, and any installed suite packages.
+2. Open https://github.com/charlysound/UFXPlus-Linux/releases/latest and read
+   the release notes. Choose the full RPM archive for Fedora or the full DEB
+   archive for Linux Mint or Ubuntu. Verify the archive's SHA-256 against
+   SHA256SUMS from the same release before extracting it. From the extracted
+   suite directory, run ./install.sh --verify-only, then run
+   ./install.sh --preflight-only. If either check fails, explain why before
+   installing anything.
+3. Check that the development files for the exact running kernel are installed
+   or available from the system's configured repositories. Install the matching
+   kernel-devel on Fedora or Linux headers on Mint or Ubuntu if needed. If the
+   exact files are unavailable, explain the blocker before changing the suite.
+   Preserve Secure Boot and the default boot entry. Ask before adding or
+   replacing a kernel, downgrading the suite, or rebooting.
+4. If a DAW or mixer is open, ask me to close it normally. Use the bundled
+   installer's settings backup and follow the suite README for stopping
+   any active RME user services. Run ./install.sh as my desktop user, allowing
+   the installer to request administrator authentication for package operations.
+5. Follow the suite README to prepare the driver for the running
+   kernel and start its user service. Verify the installed versions of all three
+   packages, that snd-rme-pcm loads on this kernel, and that the RME user service
+   is active. If an RME interface is connected, check the expected audio and MIDI
+   devices for that model. Report the checks that passed, anything
+   pending, and where the settings backup and installation logs were saved.
+```
+
+The suite is tested on Linux Mint 22.x and Fedora 44 on x86_64. The current DEB
+installer also accepts Ubuntu 24.04 on amd64 through its platform check. Driver
+activation requires development files that match the running kernel.
+
 ## Devices and current qualification
 
 These three interfaces have been exercised on physical hardware across several
