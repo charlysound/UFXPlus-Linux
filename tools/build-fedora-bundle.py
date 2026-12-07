@@ -161,6 +161,14 @@ if command -v udevadm >/dev/null; then udevadm control --reload-rules || :; fi
             rpm=candidates[0];shutil.copy2(rpm,bundle/'packages'/rpm.name)
             packages[key]=dict(name=name,version=version,release=release,architecture='x86_64',file=rpm.name,sha256=digest(rpm),upstream_deb_sha256=item['sha256'],upstream_commit=manifest['components'][key]['commit'])
         data=dict(schema=1,suite_version=manifest['suite']['version'],adapter_commit=head,target=dict(id='fedora',version_id=fedora,architecture='x86_64'),packages=packages,shared_files_owned_by_host=sorted(overlap),linux_module_source=module_patch)
+        host_metadata = payloads['host']/'usr/lib/rme-native-host/source.json'
+        runtime_metadata = payloads['mixer']/'usr/lib/oscmix-ufxplus/rme-runtime/manifest.json'
+        if host_metadata.is_file() and runtime_metadata.is_file():
+            host = json.loads(host_metadata.read_text())
+            runtime = json.loads(runtime_metadata.read_text())
+            if (host.get('kernel_alsa_optional') is True and runtime.get('kernel_alsa_optional') is True
+                    and host.get('source_head') == runtime.get('source_head') == manifest['components']['host']['commit']):
+                data['kernel_alsa_optional'] = True
         (bundle/'fedora-manifest.json').write_text(json.dumps(data,indent=2)+'\n')
         shutil.copy2(ROOT/'components.lock.json',bundle/'components.lock.json')
         shutil.copy2(ROOT/'install.sh',bundle/'install.sh')
