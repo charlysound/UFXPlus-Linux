@@ -32,10 +32,15 @@ Install or update the complete UFX+ Linux suite on this machine, including the
 native RME USB audio and MIDI driver, RME USB Settings, and TotalMixLike. Use
 your terminal tools to perform the installation and verify it.
 
+Use these official GitHub links.
+- Project repository at https://github.com/charlysound/UFXPlus-Linux
+- Installation guide at https://github.com/charlysound/UFXPlus-Linux#download-and-install
+- Latest release at https://github.com/charlysound/UFXPlus-Linux/releases/latest
+
 1. Confirm your terminal is on the intended machine. Identify the distribution
    and version, CPU architecture, running kernel, and any installed suite packages.
-2. Open https://github.com/charlysound/UFXPlus-Linux/releases/latest and read
-   the release notes. Choose the full RPM archive for Fedora or the full DEB
+2. Read the installation guide and the latest release notes linked above.
+   From that release, choose the full RPM archive for Fedora or the full DEB
    archive for Linux Mint or Ubuntu. Verify the archive's SHA-256 against
    SHA256SUMS from the same release before extracting it. From the extracted
    suite directory, run ./install.sh --verify-only, then run
@@ -48,10 +53,10 @@ your terminal tools to perform the installation and verify it.
    Preserve Secure Boot and the default boot entry. Ask before adding or
    replacing a kernel, downgrading the suite, or rebooting.
 4. If a DAW or mixer is open, ask me to close it normally. Use the bundled
-   installer's settings backup and follow the suite README for stopping
+   installer's settings backup and follow the installation guide above for stopping
    any active RME user services. Run ./install.sh as my desktop user, allowing
    the installer to request administrator authentication for package operations.
-5. Follow the suite README to prepare the driver for the running
+5. Follow the installation guide above to prepare the driver for the running
    kernel and start its user service. Verify the installed versions of all three
    packages, that snd-rme-pcm loads on this kernel, and that the RME user service
    is active. If an RME interface is connected, check the expected audio and MIDI
