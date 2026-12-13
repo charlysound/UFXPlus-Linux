@@ -12,6 +12,7 @@ import subprocess
 import tarfile
 
 ROOT=Path(__file__).resolve().parents[1]
+ALSA_TOOL=Path('/usr/bin/rme-kernel-alsa')
 UNITS=('ufxplus-driver.service','ufxplus-midi.service','rme-native-devices.service','oscmix-with-driver.service')
 
 def verify(root=ROOT):
@@ -66,8 +67,10 @@ def main():
     manifest=verify()
     if args.verify_only:print('Fedora RPM identities and all suite checksums are valid.');return 0
     build=preflight(manifest)
+    kernel_optional = manifest.get('kernel_alsa_optional') is True
+    pipewire_only = kernel_optional and not build.is_file()
     if args.preflight_only:
-        print(json.dumps(dict(platform='Fedora44 x86_64',kernel=platform.release(),kernel_build_tree_present=build.is_file(),kernel_module_required_for_audio=True)));return 0
+        print(json.dumps(dict(platform='Fedora44 x86_64',kernel=platform.release(),kernel_build_tree_present=build.is_file(),kernel_module_required_for_audio=not kernel_optional)));return 0
     if os.geteuid()==0:raise ValueError('Run as the desktop user; administrator authentication is requested for DNF')
     for unit in UNITS:
         if subprocess.run(['systemctl','--user','is-active','--quiet',unit],stderr=subprocess.DEVNULL).returncode==0:
@@ -90,13 +93,13 @@ def main():
     saved=backup();print('Settings backup: '+str(saved),flush=True)
     kernel_trees=Path('/usr/src/kernels')
     before_trees=set(kernel_trees.iterdir()) if kernel_trees.exists() else set()
-    if not build.is_file():print('The running kernel has no development tree. DNF may install a newer complete kernel for DKMS; audio will require booting that kernel. No reboot is performed.',flush=True)
+    if not build.is_file() and not pipewire_only:print('The running kernel has no development tree. DNF may install a newer complete kernel for DKMS; audio will require booting that kernel. No reboot is performed.',flush=True)
     # DNF may resolve DKMS against a newer matching kernel package. Keep the
     # current boot entry available even when it would be pruned by DNF.
     command=['sudo','/usr/bin/dnf','install','-y','--setopt=installonly_limit=0']
     command.append('--allow-downgrade' if args.allow_downgrade else '--no-allow-downgrade')
     command += [str(ROOT/'packages'/p['file']) for p in manifest['packages'].values()]
-    if not build.is_file():command += ['kernel','kernel-modules','kernel-modules-extra']
+    if not build.is_file() and not pipewire_only:command += ['kernel','kernel-modules','kernel-modules-extra']
     previous_boot=None
     boot_tool=shutil.which('grubby')
     if boot_tool:
@@ -108,7 +111,11 @@ def main():
         if previous_boot:subprocess.run(['sudo',boot_tool,'--set-default',previous_boot],check=True)
     subprocess.run(['systemctl','--user','daemon-reload'],check=True)
     print('Three RPM packages installed. Audio services have not been started.',flush=True)
-    if build.is_file():
+    if pipewire_only:
+        print('Start PipeWire audio: systemctl --user enable --now rme-native-devices.service')
+        if not ALSA_TOOL.is_file():
+            print('For a hardware ALSA card, install exact kernel-devel, then run sudo /usr/libexec/ufxplus-linux/fedora-admin while audio is stopped.')
+    elif build.is_file():
         subprocess.run(['sudo','/usr/libexec/ufxplus-linux/fedora-admin'],check=True)
         print('Start audio: systemctl --user enable --now rme-native-devices.service')
         if previous_boot and previous_boot!='/boot/vmlinuz-'+platform.release():
@@ -122,6 +129,11 @@ def main():
             subprocess.run(['sudo','/usr/libexec/ufxplus-linux/fedora-admin','--kernel',candidates[0].name,'--no-load'],check=True)
             print('Native ALSA is prepared for '+candidates[0].name+'. The existing default boot entry is preserved. Select the prepared kernel when ready to reboot, then run sudo /usr/libexec/ufxplus-linux/fedora-admin before starting audio.')
         else:print('Audio activation still requires exact kernel-devel for '+platform.release()+'. After installing it, run sudo /usr/libexec/ufxplus-linux/fedora-admin.')
+    if ALSA_TOOL.is_file():
+        status = subprocess.run([str(ALSA_TOOL), '--status']).returncode
+        if status:
+            print('Could not check the audio setup.')
+        print('To prepare hardware ALSA later with matching kernel-devel installed and RME audio stopped: sudo rme-kernel-alsa --prepare')
     return 0
 
 if __name__=='__main__':

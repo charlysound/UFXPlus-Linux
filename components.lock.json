@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": {
-    "version": "0.1.0-alpha.9+release.1",
+    "version": "0.1.0-alpha.10+release.1",
     "architecture": "amd64",
     "supported_systems": [
       {
@@ -20,56 +20,56 @@
   "components": {
     "driver": {
       "repository": "charlysound/RME-UFX-Plus-Linux-driver-USB3",
-      "commit": "5f315b12d046ee8b5c4bf605e17cff495c201d80",
-      "release_url": "https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.8%2Brelease.2",
+      "commit": "ab6af3ee53c5147c2a71c08bbe7cd62eecf3cdb7",
+      "release_url": "https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.10%2Brelease.1",
       "package": {
         "name": "ufxplus-driver",
-        "version": "0.1.0~alpha.37+release.1",
+        "version": "0.1.0~alpha.38+pwtest.3",
         "architecture": "amd64",
-        "file": "ufxplus-driver_0.1.0-alpha.37+release.1_amd64.deb",
-        "asset_url": "https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.9%2Brelease.1_amd64.tar.gz",
-        "sha256": "3e0f0c7282d42c2cdf3cbb80e41424f01de5b2311faff834936f33a7a7e8b204",
+        "file": "ufxplus-driver_0.1.0-alpha.38+pwtest.3_amd64.deb",
+        "asset_url": "https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.10%2Brelease.1_amd64.tar.gz",
+        "sha256": "c3db9df02e2576460350d90914f5e9e0688b83f7134e35eb1dfbc0c3e0cbcd26",
         "copyright_path": "usr/share/doc/ufxplus-driver/copyright",
-        "archive_member": "ufxplus-linux-suite/packages/ufxplus-driver_0.1.0-alpha.37+release.1_amd64.deb"
+        "archive_member": "ufxplus-linux-suite/packages/ufxplus-driver_0.1.0-alpha.38+pwtest.3_amd64.deb"
       }
     },
     "host": {
       "repository": "charlysound/RME-UFX-Plus-Linux-driver-USB3",
-      "commit": "5f315b12d046ee8b5c4bf605e17cff495c201d80",
-      "release_url": "https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.8%2Brelease.2",
+      "commit": "a9b2b2b5b933124b259627da0f1c65992fdb0fdf",
+      "release_url": "https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.10%2Brelease.1",
       "package": {
         "name": "rme-native-host",
-        "version": "0.1.0~alpha.37+release.1",
+        "version": "0.1.0~alpha.38+pwtest.3+alsa.1+iso.1+release.1",
         "architecture": "amd64",
-        "file": "rme-native-host_0.1.0-alpha.37+release.1_amd64.deb",
-        "asset_url": "https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.9%2Brelease.1_amd64.tar.gz",
-        "sha256": "3aef5e3286350cf15289b9f2d5543a1c41e42d05a4825ad5d672c2265a58f46c",
+        "file": "rme-native-host_0.1.0-alpha.38+pwtest.3+alsa.1+iso.1+release.1_amd64.deb",
+        "asset_url": "https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.10%2Brelease.1_amd64.tar.gz",
+        "sha256": "556d814a818c79e888133becf078a65792226cb860a5f1318c70981240410156",
         "copyright_path": "usr/share/doc/rme-native-host/copyright",
-        "archive_member": "ufxplus-linux-suite/packages/rme-native-host_0.1.0-alpha.37+release.1_amd64.deb"
+        "archive_member": "ufxplus-linux-suite/packages/rme-native-host_0.1.0-alpha.38+pwtest.3+alsa.1+iso.1+release.1_amd64.deb"
       },
       "provenance": "Shared Linux host and USB Settings built from the pinned driver commit.",
       "build_inputs": {
-        "rate_binary_sha256": "c5455749a36f44f7fcfaed75c361264c6086ecb40a5c66d34af6c881da3f21b2",
+        "rate_binary_sha256": "72e4ca20df02ec000ca26a5f2afb2bdb15cc50bf0366d88d8980fd6a4baf4d8c",
         "shared_lifecycle_sha256": "43460af1cee72d752c05ba0e187fc8aaf8dcb251546bfa5453b4f335d4297eec"
       }
     },
     "mixer": {
       "repository": "charlysound/TotalMixLike",
       "commit": "d24b8a986c9e2cedd307e4028600bb6aa049c49e",
-      "release_url": "https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.9%2Brelease.1",
+      "release_url": "https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.10%2Brelease.1",
       "package": {
         "name": "oscmix-ufxplus",
-        "version": "0.2.0~alpha.122+release.1",
+        "version": "0.2.0~alpha.122+release.2",
         "architecture": "amd64",
-        "file": "oscmix-ufxplus_0.2.0-alpha.122+release.1_amd64.deb",
-        "asset_url": "https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.9%2Brelease.1_amd64.tar.gz",
-        "sha256": "9ef49177d45ad9481661095ad450356809301671207a155c6829747cca395be0",
+        "file": "oscmix-ufxplus_0.2.0-alpha.122+release.2_amd64.deb",
+        "asset_url": "https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.10%2Brelease.1_amd64.tar.gz",
+        "sha256": "6deebe81a41373a34e24b687acf4b39b18ec9b596af2908e62672ea0819396c7",
         "copyright_path": "usr/share/doc/oscmix-ufxplus/LICENSE",
-        "archive_member": "ufxplus-linux-suite/packages/oscmix-ufxplus_0.2.0-alpha.122+release.1_amd64.deb"
+        "archive_member": "ufxplus-linux-suite/packages/oscmix-ufxplus_0.2.0-alpha.122+release.2_amd64.deb"
       },
       "build_inputs": {
-        "runtime_source_commit": "5f315b12d046ee8b5c4bf605e17cff495c201d80",
-        "runtime_manifest_sha256": "33b808c8b02b5b01b1f120ecd8944d37b17af15be0f30a232c3fc00d88ea8035",
+        "runtime_source_commit": "a9b2b2b5b933124b259627da0f1c65992fdb0fdf",
+        "runtime_manifest_sha256": "f4f7e72f0b4b98c387af819cedae323f74329a480fc01c02a44bb1ad18081597",
         "control_source_commit": "5f315b12d046ee8b5c4bf605e17cff495c201d80",
         "control_sha256": "26f507e49531efd6ded32f66ee01b26fbf4aebc3e46f856937756db524c66042"
       }

@@ -195,6 +195,10 @@ if [[ "$MODE" == --uninstall ]]; then
     exit 0
 fi
 echo "Three packages installed. No service has been started automatically by this installer."
+if [[ -x /usr/bin/rme-kernel-alsa ]]; then
+    /usr/bin/rme-kernel-alsa --status 2>&1 | tee -a "$LOG" || echo "Could not check the audio setup. See $LOG."
+    echo "To prepare hardware ALSA later with matching kernel headers installed and RME audio stopped: sudo rme-kernel-alsa --prepare"
+fi
 if [[ -t 0 ]]; then
     read -r -p "Enable and start the shared RME device manager for this user now? [y/N] " answer
     if [[ "$answer" =~ ^[Yy]$ ]]; then

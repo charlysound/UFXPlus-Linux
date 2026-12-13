@@ -63,6 +63,17 @@ case "$1" in
 esac
 ''')
         dkms.chmod(0o755)
+        uname = fake/'uname'
+        uname.write_text('''#!/bin/sh
+if [ "$#" -eq 1 ] && [ "$1" = -r ]; then
+  echo fixture-kernel
+else
+  exec /usr/bin/uname "$@"
+fi
+''')
+        uname.chmod(0o755)
+        headers = Path('/lib/modules/fixture-kernel/build')
+        assert not headers.exists(), 'Fixture kernel already has a development tree'
         env = dict(os.environ, PATH=str(fake)+':'+os.environ['PATH'], RME_PROBE=str(work))
 
         def dpkg(*command, ok=True):
@@ -78,6 +89,13 @@ esac
         original = hashlib.sha256(legacy.read_bytes()).hexdigest()
         sentinel = Path('/root/.config/oscmix/joint-release-sentinel')
         sentinel.parent.mkdir(parents=True, exist_ok=True); sentinel.write_text('keep settings\n')
+        without_headers = dpkg('--force-depends', '-i', packages['rme-native-host'], packages['oscmix-ufxplus'])
+        assert 'RME ALSA kernel development files are missing for fixture-kernel' in without_headers.stdout
+        assert not (work/'registered').exists(), 'Installing with missing headers must defer DKMS'
+        dpkg('--force-depends', '-r', 'rme-native-host', 'oscmix-ufxplus')
+        assert hashlib.sha256(legacy.read_bytes()).hexdigest() == original
+        headers.mkdir(parents=True)
+        (headers/'Makefile').touch()
         dpkg('--force-depends', '-i', packages['rme-native-host'], packages['oscmix-ufxplus'])
         assert (work/'registered').is_file()
         # Qualify a fresh candidate installation separately from the upgrade.
@@ -104,7 +122,7 @@ esac
         dpkg('--force-depends', '-r', 'oscmix-ufxplus', 'ufxplus-driver')
         assert sentinel.read_text() == 'keep settings\n'
         assert not Path('/usr/src/rme-pcm-0.1.0/dkms.conf').exists()
-        print(json.dumps(dict(environment='Mint container; real dpkg, fake DKMS', install='pass',
+        print(json.dumps(dict(environment='Mint container; real dpkg, fake DKMS', install='pass', install_without_headers='pass',
                               upgrade_from=before_versions, upgrade_to=after_versions,
                               upgrade_preserves_registration='pass', failed_removal_preserves_sources='pass',
                               removal='pass', diversions_restored='pass', settings_preserved='pass'), indent=2))
