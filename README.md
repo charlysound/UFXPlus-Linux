@@ -46,27 +46,31 @@ Use these official GitHub links.
    suite directory, run ./install.sh --verify-only, then run
    ./install.sh --preflight-only. If either check fails, explain why before
    installing anything.
-3. Check that the development files for the exact running kernel are installed
-   or available from the system's configured repositories. Install the matching
-   kernel-devel on Fedora or Linux headers on Mint or Ubuntu if needed. If the
-   exact files are unavailable, explain the blocker before changing the suite.
-   Preserve Secure Boot and the default boot entry. Ask before adding or
-   replacing a kernel, downgrading the suite, or rebooting.
-4. If a DAW or mixer is open, ask me to close it normally. Use the bundled
-   installer's settings backup and follow the installation guide above for stopping
-   any active RME user services. Run ./install.sh as my desktop user, allowing
-   the installer to request administrator authentication for package operations.
-5. Follow the installation guide above to prepare the driver for the running
-   kernel and start its user service. Verify the installed versions of all three
-   packages, that snd-rme-pcm loads on this kernel, and that the RME user service
-   is active. If an RME interface is connected, check the expected audio and MIDI
-   devices for that model. Report the checks that passed, anything
-   pending, and where the settings backup and installation logs were saved.
+3. Prepare the development files for the exact running kernel. Use the configured
+   repositories to install matching Linux headers on Mint or Ubuntu or
+   kernel-devel on Fedora. If that kernel cannot build the module, install and
+   prepare a supported distribution kernel and its matching development files.
+   Keep the existing kernels and boot entries, preserve Secure Boot, and arrange
+   a boot into the prepared kernel when needed. Ask me before rebooting and
+   continue verification on the prepared kernel after the reboot.
+4. If a DAW or mixer is open, ask me to close it normally. Follow the guide to
+   stop any active RME user services. Run ./install.sh as my desktop user, allowing
+   the installer to request administrator authentication. It backs up my settings
+   and installs the full set of DEB or RPM packages.
+5. With RME audio stopped, run sudo rme-kernel-alsa --prepare to build, install
+   and load snd-rme-pcm for the running kernel. If Secure Boot requires key
+   enrollment, follow the distribution's module-signing procedure. Fix failures
+   and resume after any required boot step. Check that the loaded module matches
+   the running kernel before starting the RME user service.
+6. Verify all three package versions, the active RME service, and the ALSA audio
+   and MIDI devices for any connected interface. Report the settings backup and
+   any remaining blocker. Treat the installation as complete when the kernel
+   module is loaded and the available device checks pass.
 ```
 
 The suite is tested on Linux Mint 22.x and Fedora 44 on x86_64. The current DEB
-installer also accepts Ubuntu 24.04 on amd64 through its platform check. Driver
-activation requires development files that match the running kernel.
+installer also accepts Ubuntu 24.04 on amd64 through its platform check. The
+assisted install above prepares the ALSA module for the running kernel.
 
 ## Devices and current qualification
 
@@ -91,15 +95,15 @@ and clock mode. [Fedora hardware test details](docs/fedora-qualification.md#exec
 
 Both archives are published under the same release. Each contains the driver,
 Linux host and settings components, TotalMixLike, an installer, licenses and
-checksums. [Release notes and all downloads](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.9%2Brelease.1)
+checksums. [Release notes and all downloads](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.10%2Brelease.1)
 
 | Distribution | Download for x86_64 |
 | --- | --- |
-| Linux Mint 22.x | [Suite with DEB packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.9%2Brelease.1_amd64.tar.gz) |
-| Fedora 44 | [Suite with RPM packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.9%2Brelease.1_fedora44_x86_64.tar.gz) |
+| Linux Mint 22.x | [Suite with DEB packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.10%2Brelease.1_amd64.tar.gz) |
+| Fedora 44 | [Suite with RPM packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.10%2Brelease.1_fedora44_x86_64.tar.gz) |
 
-For an existing suite installation, the same TotalMixLike package is also
-available directly for [Mint 22 `deb`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.1-mint22-amd64.deb) and [Fedora 44 `rpm`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.1-fedora44-x86_64.rpm).
+For a suite installation with the matching alpha.38 host, the same TotalMixLike package is also
+available directly for [Mint 22 `deb`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.2-mint22-amd64.deb) and [Fedora 44 `rpm`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.2-fedora44-x86_64.rpm).
 
 Extract the archive and run these commands from its directory as your desktop
 user. The installer requests administrator authorization for package operations.
@@ -140,12 +144,31 @@ for your running kernel. Secure Boot follows the system's normal module-signing
 policy. Running the binaries requires neither Rust/Cargo nor GTK development
 headers.
 
-On Fedora, the `kernel-devel` package must match the selected kernel, including
-custom and T2 kernels. Run the module preparation helper after installing.
+The archives contain the DKMS source and the `rme-kernel-alsa` tool. Prepare
+hardware ALSA after installing the suite and while the RME services are stopped.
 
 ```sh
-sudo /usr/libexec/ufxplus-linux/fedora-admin
+rme-kernel-alsa --status
+sudo rme-kernel-alsa --prepare
 ```
+
+Install development files matching `uname -r`. Use the Linux headers on Mint
+or Ubuntu, or `kernel-devel` on Fedora. Custom kernels such as T2 need the
+files supplied by their kernel provider. The matching host and audio programs
+also support PipeWire when the ALSA module is unavailable.
+
+### What requires `snd-rme-pcm`
+
+Without a loaded `snd-rme-pcm` module, these features are unavailable.
+
+- A native RME ALSA sound card in `aplay -l` and `arecord -l` or in applications
+  that enumerate hardware ALSA cards.
+- Direct multichannel playback and recording through the RME `hw:` ALSA device.
+- The ALSA-only backend for running the RME audio path without a PipeWire server.
+
+PipeWire still exposes the enabled RME audio ports. Compatible applications
+can use them through PipeWire or its JACK interface. ALSA sequencer MIDI and
+supported mixer controls are separate from the ALSA audio card.
 
 The Fedora installer preserves installed kernels and the boot default. Fresh
 installs leave existing boot images untouched. When removing an older module
@@ -185,7 +208,7 @@ separately from package installation. [Fedora qualification notes](docs/fedora-q
 The standalone x86_64 executable opens the offline mixer using system GTK 4,
 ALSA and X11 libraries. It passed launch tests on both distributions after the
 suite was removed. Use the installed suite and its launcher for live RME device
-control and audio/MIDI. [Download the standalone TotalMixLike executable](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike_0.2.0-alpha.122%2Brelease.1_linux-x86_64)
+control and audio/MIDI. [Download the standalone TotalMixLike executable](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/TotalMixLike_0.2.0-alpha.122%2Brelease.2_linux-x86_64)
 
 If the desktop is missing the runtime libraries, install the packages for your
 system.
@@ -202,20 +225,23 @@ From the download directory, verify the SHA-256, make the file executable and
 start the offline Fireface UFX+ mixer.
 
 ```sh
-file='TotalMixLike_0.2.0-alpha.122+release.1_linux-x86_64'
+file='TotalMixLike_0.2.0-alpha.122+release.2_linux-x86_64'
 printf '%s  %s\n' 'a8116a7fbf1f86f0e37a91c07c8758fac4aec7f95355bf75407f715d8e702926' "$file" | sha256sum -c - &&
   chmod +x "$file" &&
   "./$file" --offline-mixer 12345678 --offline-model ffufxp
 ```
 
-## What's new in alpha.9
+## What's new in alpha.10
 
 | Component | Package | Version |
 | --- | --- | --- |
-| UFX+ USB3 compatibility package | `ufxplus-driver` | `0.1.0~alpha.37+release.1` |
-| Shared native USB audio/MIDI host and settings | `rme-native-host` | `0.1.0~alpha.37+release.1` |
-| TotalMixLike mixer and matching runtime | `oscmix-ufxplus` | `0.2.0~alpha.122+release.1` |
+| UFX+ USB3 compatibility package | `ufxplus-driver` | `0.1.0~alpha.38+pwtest.3` |
+| Shared native USB audio/MIDI host and settings | `rme-native-host` | `0.1.0~alpha.38+pwtest.3+alsa.1+iso.1+release.1` |
+| TotalMixLike mixer and matching runtime | `oscmix-ufxplus` | `0.2.0~alpha.122+release.2` |
 
+- The suite pairs TotalMixLike `d24b8a9` with the alpha.38 host and the matching `rme-live-audio` USB streaming program from `a9b2b2b`.
+- The host and the matching audio programs support PipeWire operation with the ALSA kernel module unavailable. For native ALSA, both suite archives ship the DKMS module source and `rme-kernel-alsa --prepare`.
+- RME USB Settings can switch a supported UFX+ USB 3 connection between Bulk and Iso Transfer Mode. Available hardware controls remain profile-dependent.
 - TotalMixLike recalls compatible `.tmws` workspace blocks on already-open mixers. Exact serial-number matches take priority, with compatible-model matching for the remaining blocks. The offline checks cover Fireface UFX II to UFX and UFX III to UFX+.
 - Workspace and snapshot recall preserve more mixer and Matrix presentation settings, including strip state and window positions, across Old Design, New Design and Skin 1.
 - This mixer update includes UFX+ changes to DuRec status refresh, Control Room and ARC feedback, Paste Mix, and startup DSP read recovery.
@@ -229,7 +255,7 @@ The release archives passed installation, upgrade, removal and offline mixer
 launch checks in Mint 22 and Fedora 44 VMs. The public GitHub `bundle` check
 covers both package formats. Physical-device checks are reported separately
 from VM results. Full card and rate coverage, long-session stability, physical
-hotplug and suspend/resume remain areas for qualification. [Release verification](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.9%2Brelease.1)
+hotplug and suspend/resume remain areas for qualification. [Release verification](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.10%2Brelease.1)
 
 ## Remove or build
 
