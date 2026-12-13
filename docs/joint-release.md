@@ -1,43 +1,40 @@
 # Joint Mint22 / Fedora44 prerelease
 
-Suite `0.1.0-alpha.8+release.2` supplies two installable archives and a combined
+Suite `0.1.0-alpha.9+release.1` supplies two installable archives and a combined
 `SHA256SUMS`. The DEB archive targets Mint 22.x amd64. The RPM archive targets
 Fedora 44 x86_64.
 
 ## What's new
 
-- The driver and shared host add Digiface Dante Phones submix storage and
-  Loopback, original Babyface Instrument and Loopback, and shared live input
-  recovery improvements.
-- TotalMixLike adds stereo bank operations, refinements to ARC and channel
-  settings, a two-row FX layout, line reference choices and Room EQ feedback.
-- Workspace recall restores Matrix positions in the saved design. Late
-  sidebar events check that their mixer window is still active.
-- Fedora preserves the installed kernels and original boot default during suite
-  transactions, including when DNF needs to add a newer kernel for DKMS.
-- Mint and Fedora installation tests upgrade from the same public alpha.7
-  release. The required `bundle` check covers both build and lifecycle jobs.
+TotalMixLike 0.2.0-alpha.122+release.1 is built from `d24b8a986c9e2cedd307e4028600bb6aa049c49e`.
+
+- TotalMixLike recalls compatible `.tmws` workspace blocks on already-open mixers. Exact serial-number matches take priority, with compatible-model matching for the remaining blocks. The offline checks cover Fireface UFX II to UFX and UFX III to UFX+.
+- Workspace and snapshot recall preserve more mixer and Matrix presentation settings, including strip state and window positions, across Old Design, New Design and Skin 1.
+- This mixer update includes UFX+ changes to DuRec status refresh, Control Room and ARC feedback, Paste Mix, and startup DSP read recovery.
+
+For an existing suite installation, the same TotalMixLike package is also
+available directly for [Mint 22 `deb`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.1-mint22-amd64.deb) and [Fedora 44 `rpm`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.1-fedora44-x86_64.rpm).
 
 ## Standalone TotalMixLike for Mint 22 and Fedora 44
 
-[Download `TotalMixLike_0.2.0-alpha.119+release.1_linux-x86_64`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.8%2Brelease.2/TotalMixLike_0.2.0-alpha.119%2Brelease.1_linux-x86_64).
+[Download `TotalMixLike_0.2.0-alpha.122+release.1_linux-x86_64`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike_0.2.0-alpha.122%2Brelease.1_linux-x86_64).
 This x86_64 executable opens the offline mixer with the system GTK 4, ALSA and
 X11 libraries. The same file passed launch tests on Linux Mint 22 and Fedora 44
 with the suite removed. Use the suite archives and installed launcher for live
 RME audio, MIDI and control.
 
 ```sh
-chmod +x 'TotalMixLike_0.2.0-alpha.119+release.1_linux-x86_64'
-./TotalMixLike_0.2.0-alpha.119+release.1_linux-x86_64 --offline-mixer 12345678 --offline-model ffufxp
+chmod +x 'TotalMixLike_0.2.0-alpha.122+release.1_linux-x86_64'
+./TotalMixLike_0.2.0-alpha.122+release.1_linux-x86_64 --offline-mixer 12345678 --offline-model ffufxp
 ```
 
-SHA-256: `f68f346ffd82b8d53155a2a267759c61cb19c9710d5e116bf03fe438ef52a5fb`.
-The two suite archive checksums are listed in `SHA256SUMS`.
+SHA-256: `a8116a7fbf1f86f0e37a91c07c8758fac4aec7f95355bf75407f715d8e702926`.
+The release lists checksums for both archives, the two packages and the standalone executable in `SHA256SUMS`.
 
 ## Source and payload contract
 
 The driver and shared host packages are alpha.37+release.1. TotalMixLike is
-alpha.119+release.1. The exact final commits, package versions, asset URLs,
+alpha.122+release.1. The exact final commits, package versions, asset URLs,
 runtime/control source inputs and hashes belong in `components.lock.json`.
 Do not substitute a package from a different source or a CI-only GUI build.
 

@@ -91,12 +91,15 @@ and clock mode. [Fedora hardware test details](docs/fedora-qualification.md#exec
 
 Both archives are published under the same release. Each contains the driver,
 Linux host and settings components, TotalMixLike, an installer, licenses and
-checksums. [Release notes and all downloads](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.8%2Brelease.2)
+checksums. [Release notes and all downloads](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.9%2Brelease.1)
 
 | Distribution | Download for x86_64 |
 | --- | --- |
-| Linux Mint 22.x | [Suite with DEB packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.8%2Brelease.2/ufxplus-linux-suite_0.1.0-alpha.8%2Brelease.2_amd64.tar.gz) |
-| Fedora 44 | [Suite with RPM packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.8%2Brelease.2/ufxplus-linux-suite_0.1.0-alpha.8%2Brelease.2_fedora44_x86_64.tar.gz) |
+| Linux Mint 22.x | [Suite with DEB packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.9%2Brelease.1_amd64.tar.gz) |
+| Fedora 44 | [Suite with RPM packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.9%2Brelease.1_fedora44_x86_64.tar.gz) |
+
+For an existing suite installation, the same TotalMixLike package is also
+available directly for [Mint 22 `deb`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.1-mint22-amd64.deb) and [Fedora 44 `rpm`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.1-fedora44-x86_64.rpm).
 
 Extract the archive and run these commands from its directory as your desktop
 user. The installer requests administrator authorization for package operations.
@@ -182,7 +185,7 @@ separately from package installation. [Fedora qualification notes](docs/fedora-q
 The standalone x86_64 executable opens the offline mixer using system GTK 4,
 ALSA and X11 libraries. It passed launch tests on both distributions after the
 suite was removed. Use the installed suite and its launcher for live RME device
-control and audio/MIDI. [Download the standalone TotalMixLike executable](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.8%2Brelease.2/TotalMixLike_0.2.0-alpha.119%2Brelease.1_linux-x86_64)
+control and audio/MIDI. [Download the standalone TotalMixLike executable](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.9%2Brelease.1/TotalMixLike_0.2.0-alpha.122%2Brelease.1_linux-x86_64)
 
 If the desktop is missing the runtime libraries, install the packages for your
 system.
@@ -199,29 +202,23 @@ From the download directory, verify the SHA-256, make the file executable and
 start the offline Fireface UFX+ mixer.
 
 ```sh
-file='TotalMixLike_0.2.0-alpha.119+release.1_linux-x86_64'
-printf '%s  %s\n' 'f68f346ffd82b8d53155a2a267759c61cb19c9710d5e116bf03fe438ef52a5fb' "$file" | sha256sum -c - &&
+file='TotalMixLike_0.2.0-alpha.122+release.1_linux-x86_64'
+printf '%s  %s\n' 'a8116a7fbf1f86f0e37a91c07c8758fac4aec7f95355bf75407f715d8e702926' "$file" | sha256sum -c - &&
   chmod +x "$file" &&
   "./$file" --offline-mixer 12345678 --offline-model ffufxp
 ```
 
-## What's new in alpha.8
+## What's new in alpha.9
 
 | Component | Package | Version |
 | --- | --- | --- |
 | UFX+ USB3 compatibility package | `ufxplus-driver` | `0.1.0~alpha.37+release.1` |
 | Shared native USB audio/MIDI host and settings | `rme-native-host` | `0.1.0~alpha.37+release.1` |
-| TotalMixLike mixer and matching runtime | `oscmix-ufxplus` | `0.2.0~alpha.119+release.1` |
+| TotalMixLike mixer and matching runtime | `oscmix-ufxplus` | `0.2.0~alpha.122+release.1` |
 
-- Digiface Dante gains standalone Phones submix storage and output Loopback.
-- The original Babyface gains Instrument and Loopback controls. The shared
-  runtime improves recovery from live input faults.
-- TotalMixLike adds stereo bank operations, two-row FX controls, line reference
-  choices and Room EQ feedback, with further ARC and channel capability fixes.
-- Mixer workspaces restore Matrix scroll positions at the saved design and
-  scale. The sidebar checks its window owner when handling late layout events.
-- Both archives use the same pinned runtime and matching control helper.
-  Fedora retains its existing kernel and boot settings during package operations.
+- TotalMixLike recalls compatible `.tmws` workspace blocks on already-open mixers. Exact serial-number matches take priority, with compatible-model matching for the remaining blocks. The offline checks cover Fireface UFX II to UFX and UFX III to UFX+.
+- Workspace and snapshot recall preserve more mixer and Matrix presentation settings, including strip state and window positions, across Old Design, New Design and Skin 1.
+- This mixer update includes UFX+ changes to DuRec status refresh, Control Room and ARC feedback, Paste Mix, and startup DSP read recovery.
 
 [The component lock](components.lock.json) records exact source revisions,
 package versions and checksums. [Joint release procedure](docs/joint-release.md)
@@ -232,7 +229,7 @@ The release archives passed installation, upgrade, removal and offline mixer
 launch checks in Mint 22 and Fedora 44 VMs. The public GitHub `bundle` check
 covers both package formats. Physical-device checks are reported separately
 from VM results. Full card and rate coverage, long-session stability, physical
-hotplug and suspend/resume remain areas for qualification. [Release verification](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.8%2Brelease.2)
+hotplug and suspend/resume remain areas for qualification. [Release verification](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.9%2Brelease.1)
 
 ## Remove or build
 
