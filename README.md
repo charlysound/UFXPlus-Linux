@@ -22,6 +22,96 @@ used for testing. The suite also supports these hardware-tested interfaces.
 Additional native RME USB profiles are at different stages of development.
 The table below gives the scope of the hardware tests.
 
+## Next release preview
+
+**We now use PipeWire 1.6.12 as the reference for full-width UFX+ tests.**
+The changes below describe the next suite. The [alpha.10 downloads](#download-and-install)
+and component lock still identify the previous release. Installing those packages
+will not add the new controls. PipeWire itself is provided by your distribution.
+
+### Choose how audio reaches the interface
+
+Open **RME USB Settings → Clock & Audio → Audio access**. The menu controls
+which applications can connect. **PipeWire via snd-rme-pcm** selects how
+PipeWire reaches the common USB engine. Hover over the checkbox for details.
+
+| Audio access | Checkbox off | Checkbox on | Named PCM for ALSA apps |
+| --- | --- | --- | --- |
+| ALSA | ALSA audio only | Disabled | Yes |
+| ALSA + PipeWire | Direct PipeWire plus ALSA | PipeWire through the kernel PCM plus ALSA | Yes |
+| PipeWire only | Direct PipeWire, bridge closed | PipeWire through the kernel PCM | No |
+
+For a DAW using ALSA alongside desktop audio, choose **ALSA + PipeWire**
+and select the named PCM in the DAW. A second application may be unable to
+open the same raw `hw:` device while PipeWire owns it. For direct PipeWire
+without the kernel bridge, choose **PipeWire only** and clear the box.
+This works even with the module installed. ALSA sequencer MIDI is independent.
+
+The checked route needs the matching driver, the `snd-rme-pcm` module and
+PipeWire's SPA ALSA plugin. It presents one multichannel source and one sink.
+The unchecked route can expose separate groups of ports. Saved direct-route
+groups are retained. Existing settings keep their route on upgrade. New
+configurations start in mixed mode with the box clear.
+
+### PipeWire compatibility
+
+| Tested server and SPA ALSA adapter | Result at 48 kHz | Recommended action |
+| --- | --- | --- |
+| 1.6.12 | UFX+ USB 3 opened 94 inputs and 94 outputs simultaneously through `snd-rme-pcm` | Use this reference for the full-width route. Check both directions on your system. |
+| 1.0.5 (Mint 22.3) and 1.0.6 | A single adapter exposed at most 64 channels per direction | Leave the box clear for the UFX+ at this rate, or use ALSA directly. |
+
+The 64-channel limit applies to **one SPA ALSA adapter**. The UFX+ hardware
+PCM needs all 94 channels per direction at 48 kHz even for a stereo session.
+The direct PipeWire groups and ALSA hardware PCM have separate limits.
+The suite checks the server before opening wide adapters and rejects incomplete
+layouts. Other PipeWire builds, devices and rates need their own checks.
+
+Run `pw-cli info 0` in your desktop session to identify the **running server**.
+`pipewire --version` identifies the local executable and library. These versions
+can differ. Keep the distribution's server, plugins and session manager together.
+An upgrade to PipeWire is optional for the direct route. DKMS builds against
+the running Linux kernel independently of PipeWire.
+
+### Other changes since alpha.10
+
+- **Buffer Size (Samples)** includes 256. A sample count here is per channel.
+  Compare a fixed request or **Auto (PipeWire)** with **Actual PipeWire block**
+  during playback. Confirmation acknowledges the configuration. Verify the
+  graph quantum and the ALSA period separately. In ALSA mode the application
+  chooses its own period.
+- **Safety Offset** and the USB CRC counter help diagnose UFX+ sessions.
+  CRC counts observed changes during monitoring. A zero count cannot rule
+  out a missed audio deadline or an application dropout.
+- **Round-trip latency** shows digital reference values based on the UFX+
+  manual. A 32-sample block at 48 kHz lasts 0.667 ms. Input, output and
+  queueing all contribute to a round trip. The optional measurement helper
+  requires a matching build, an idle AES 13/14 pair, the direct stereo nodes,
+  48 kHz and TotalMixLike on the same UFX+. It sends a test signal and changes
+  loopback temporarily. Disconnect external destinations before using it.
+  The full-width route still needs separate measurement.
+- **Streaming and reconnection.** The engine defers an optional playback read
+  when the ALSA queue lacks space. TotalMixLike can reconnect to a confirmed
+  direct PipeWire-only session with the bridge closed. The standard mixer
+  runs independently of optional effects extensions.
+
+**Before switching routes**, stop playback and recording, close audio clients
+and save your workspace and PipeWire connections. A route change or a block
+change on the checked route briefly reopens the interface. Verify the rate,
+physical destinations and monitor levels before restarting playback. Clear
+the checkbox before downgrading to a build without it.
+
+On desktops with Merging RAVENNA in Pro Audio, close Cinnamon's Sound
+window before switching. Its input meter can follow a temporary default
+device while the RME ports are absent. You can leave RAVENNA in Pro Audio.
+After the switch, check the desktop input and output defaults. A stereo
+group and a full-width device have different names. PulseAudio-compatible
+applications may show fewer channels than the native PipeWire graph.
+
+**Qualification.** Opening 94 channels tests capacity. The 133-sample
+round-trip target (2.771 ms at 48 kHz with a 32-sample block) remains unverified
+for sustained PipeWire use. Earlier direct ALSA results apply to that path
+only. Check for XRUNs and audible interruptions under your own workload.
+
 ## Install with an AI assistant
 
 Copy the prompt below into Claude Code, Codex, or another AI assistant with
@@ -38,8 +128,15 @@ Use these official GitHub links.
 - Latest release at https://github.com/charlysound/UFXPlus-Linux/releases/latest
 
 1. Confirm your terminal is on the intended machine. Identify the distribution
-   and version, CPU architecture, running kernel, and any installed suite packages.
+   and version, CPU architecture, running kernel and any installed suite packages.
+   As my desktop user, run pw-cli info 0 and pipewire --version if available.
+   Record the running server, the selected audio route, rate, buffer, default
+   devices and current PipeWire links. Identify any local overrides. Save a
+   rollback plan before changing packages, services or routing.
 2. Read the installation guide and the latest release notes linked above.
+   Use only features present in that release. Leave PipeWire and its system
+   configuration in place. Ask me before replacing the audio server or changing
+   my saved audio route. For a new install, prefer mixed access when available.
    From that release, choose the full RPM archive for Fedora or the full DEB
    archive for Linux Mint or Ubuntu. Verify the archive's SHA-256 against
    SHA256SUMS from the same release before extracting it. From the extracted
@@ -56,16 +153,32 @@ Use these official GitHub links.
 4. If a DAW or mixer is open, ask me to close it normally. Follow the guide to
    stop any active RME user services. Run ./install.sh as my desktop user, allowing
    the installer to request administrator authentication. It backs up my settings
-   and installs the full set of DEB or RPM packages.
+   and installs the full set of DEB or RPM packages. Keep the backup path and
+   previous matching packages. Preserve workspaces and custom routing.
 5. With RME audio stopped, run sudo rme-kernel-alsa --prepare to build, install
    and load snd-rme-pcm for the running kernel. If Secure Boot requires key
    enrollment, follow the distribution's module-signing procedure. Fix failures
    and resume after any required boot step. Check that the loaded module matches
    the running kernel before starting the RME user service.
-6. Verify all three package versions, the active RME service, and the ALSA audio
-   and MIDI devices for any connected interface. Report the settings backup and
-   any remaining blocker. Treat the installation as complete when the kernel
-   module is loaded and the available device checks pass.
+6. Start rme-native-devices.service as my desktop user. Verify the three
+   package versions, running binaries, rme-kernel-alsa --status, ALSA playback
+   and capture, and MIDI. Reopen RME USB Settings and TotalMixLike and confirm
+   the same interface, rate, saved settings and routing. If the card is absent,
+   label hardware checks pending. Do not send test tones or change loopback.
+7. If this release offers PipeWire via snd-rme-pcm, verify the selected path.
+   For UFX+ USB 3 at 48 kHz, the checked route requires 94 inputs AND 94 outputs
+   through the SPA ALSA adapters. PipeWire 1.6.12 is the tested reference.
+   The 1.0.5 and 1.0.6 adapters stop at 64 channels each. In that case, offer
+   direct PipeWire or ALSA and report the full-width route as unavailable.
+   Verify native ports, not only the channel count shown by a Pulse client.
+   Never silently switch routes or claim a partial layout works. Keep other
+   interfaces and their profiles intact. Check desktop defaults afterwards.
+8. During normal use, compare the requested buffer with the actual graph
+   quantum in pw-top. For the checked route verify the actual ALSA periods,
+   PCM owners and active ports in both directions when streams are available.
+   Separate verified results from pending checks. Report any blocker, backup
+   path and rollback steps. A working desktop alone does not verify the
+   requested hardware ALSA installation.
 ```
 
 The suite is tested on Linux Mint 22.x and Fedora 44 on x86_64. The current DEB
@@ -166,7 +279,7 @@ Without a loaded `snd-rme-pcm` module, these features are unavailable.
 - Direct multichannel playback and recording through the RME `hw:` ALSA device.
 - The ALSA-only backend for running the RME audio path without a PipeWire server.
 
-PipeWire still exposes the enabled RME audio ports. Compatible applications
+With the direct route selected, PipeWire still exposes the enabled RME audio ports. Compatible applications
 can use them through PipeWire or its JACK interface. ALSA sequencer MIDI and
 supported mixer controls are separate from the ALSA audio card.
 
@@ -231,7 +344,7 @@ printf '%s  %s\n' 'a8116a7fbf1f86f0e37a91c07c8758fac4aec7f95355bf75407f715d8e702
   "./$file" --offline-mixer 12345678 --offline-model ffufxp
 ```
 
-## What's new in alpha.10
+## Published baseline for alpha.10
 
 | Component | Package | Version |
 | --- | --- | --- |
