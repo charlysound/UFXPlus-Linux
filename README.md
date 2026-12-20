@@ -94,15 +94,14 @@ the running Linux kernel independently of PipeWire.
   direct PipeWire-only session with the bridge closed. The standard mixer
   runs independently of optional effects extensions.
 
-**Before switching routes**, stop playback and recording, close audio clients
-and save your workspace and PipeWire connections. A route change or a block
-change on the checked route briefly reopens the interface. Verify the rate,
-physical destinations and monitor levels before restarting playback. Clear
-the checkbox before downgrading to a build without it.
+**Switching routes** briefly interrupts audio. Save your workspace and
+connections first. Stop recording and release the card in direct ALSA
+applications. The panel recognizes the PipeWire server using the selected
+adapter. Desktop peak meters are temporary and automatic Pulse playback
+connections follow the session manager. ALSA-only mode removes the RME
+PipeWire ports. Check any manual links when you bring them back. Clear the
+checkbox before downgrading to a build without it.
 
-On desktops with Merging RAVENNA in Pro Audio, close Cinnamon's Sound
-window before switching. Its input meter can follow a temporary default
-device while the RME ports are absent. You can leave RAVENNA in Pro Audio.
 After the switch, check the desktop input and output defaults. A stereo
 group and a full-width device have different names. PulseAudio-compatible
 applications may show fewer channels than the native PipeWire graph.
