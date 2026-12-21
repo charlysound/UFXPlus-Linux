@@ -1,10 +1,7 @@
 {
   "repository": "https://github.com/charlysound/RME-UFX-Plus-Linux-driver-USB3",
-  "base": "3618d32d1c98ddd84ab7504d4f94b8c87d86ef55",
-  "commit": "dce50abcf89470a427a712319626c91db4f46f3e",
+  "commit": "96c618e6cb89dd3c2835a397e4deb5e976047526",
   "path": "kernel/rme_pcm.c",
-  "before_sha256": "418489bbc6897b7164406be2f5e44ac372912098df4ef692dd5bc9a07faf486a",
-  "after_sha256": "0029fbb3b71db1e63d6c6040c8d667bd04eb3d78ef70a42a88d1d5f5756d6470",
-  "patch_sha256": "ee99de0dcec31ff88640845490e4156b7b9e1dbb34fd56c8c30655675a81421e",
-  "scope": "Previously released header/vmalloc/ESPIPE compatibility reconciled with current PCM START-phase geometry guard; no transport or DSP changes"
+  "after_sha256": "0b7174f51ee10e5353e2130090253ca7f5097d58eaed6a311f62b36437b30a28",
+  "scope": "Identical native PCM source on Mint and Fedora, including the shared kernel compatibility changes."
 }

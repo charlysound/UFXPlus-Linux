@@ -22,12 +22,29 @@ used for testing. The suite also supports these hardware-tested interfaces.
 Additional native RME USB profiles are at different stages of development.
 The table below gives the scope of the hardware tests.
 
-## Next release preview
+## What's new in alpha.11
 
-**We now use PipeWire 1.6.12 as the reference for full-width UFX+ tests.**
-The changes below describe the next suite. The [alpha.10 downloads](#download-and-install)
-and component lock still identify the previous release. Installing those packages
-will not add the new controls. PipeWire itself is provided by your distribution.
+[Download the complete suite for Mint or Fedora](#download-and-install).
+PipeWire 1.6.12 is our full-width UFX+ test reference. The distribution
+provides PipeWire. The installer keeps your existing version.
+
+### Automatic RME graph clock
+
+The complete suite installs the policy with **rme-native-host**. Choose
+**PipeWire via snd-rme-pcm** to use the PCM banks. The module runs inside
+the system PipeWire 1.6.x server. It applies to connected RME banks across
+all channels. It leaves independent graphs and the desktop default devices
+alone. At a tie it lowers the competing driver's rank by one and restores
+it on separation unless another component has changed it.
+
+Save your work and sign out and back in after installing, upgrading or
+removing the suite. The clock policy installer does not restart PipeWire.
+Check the next session with `pw-cli ls Module | grep libpipewire-module-rme-clock`.
+Use `pw-top` during playback to verify the active graph driver separately.
+A custom PipeWire prefix may use its own module and configuration directories.
+Do not add a second loader or a global priority override. The packaged policy
+stays inactive on 1.0.5. It cannot guarantee the first cycle during transitions
+or arbitrate two simultaneously active RME interfaces against each other.
 
 ### Choose how audio reaches the interface
 
@@ -102,7 +119,9 @@ connections follow the session manager. ALSA-only mode removes the RME
 PipeWire ports. Check any manual links when you bring them back. Clear the
 checkbox before downgrading to a build without it.
 
-After the switch, check the desktop input and output defaults. A stereo
+A busy-ALSA warning can appear even after a buffer change was applied.
+Check the actual block and your links before retrying. After the switch,
+check the desktop input and output defaults. A stereo
 group and a full-width device have different names. PulseAudio-compatible
 applications may show fewer channels than the native PipeWire graph.
 
@@ -164,7 +183,11 @@ Use these official GitHub links.
    and capture, and MIDI. Reopen RME USB Settings and TotalMixLike and confirm
    the same interface, rate, saved settings and routing. If the card is absent,
    label hardware checks pending. Do not send test tones or change loopback.
-7. If this release offers PipeWire via snd-rme-pcm, verify the selected path.
+7. Verify the selected backend in RME USB Settings. For PipeWire via
+   snd-rme-pcm on the system 1.6.x server, check package ownership of
+   97-rme-clock.conf and libpipewire-module-rme-clock.so. After the next
+   login confirm module loading with pw-cli ls Module and inspect the
+   active graph in pw-top. Never restart an active session without consent.
    For UFX+ USB 3 at 48 kHz, the checked route requires 94 inputs AND 94 outputs
    through the SPA ALSA adapters. PipeWire 1.6.12 is the tested reference.
    The 1.0.5 and 1.0.6 adapters stop at 64 channels each. In that case, offer
@@ -207,15 +230,21 @@ and clock mode. [Fedora hardware test details](docs/fedora-qualification.md#exec
 
 Both archives are published under the same release. Each contains the driver,
 Linux host and settings components, TotalMixLike, an installer, licenses and
-checksums. [Release notes and all downloads](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.10%2Brelease.1)
+checksums. [Release notes and all downloads](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.11%2Brelease.1)
 
 | Distribution | Download for x86_64 |
 | --- | --- |
-| Linux Mint 22.x | [Suite with DEB packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.10%2Brelease.1_amd64.tar.gz) |
-| Fedora 44 | [Suite with RPM packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.10%2Brelease.1_fedora44_x86_64.tar.gz) |
+| Linux Mint 22.x | [Suite with DEB packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.11%2Brelease.1_amd64.tar.gz) |
+| Fedora 44 | [Suite with RPM packages](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/ufxplus-linux-suite_0.1.0-alpha.11%2Brelease.1_fedora44_x86_64.tar.gz) |
 
-For a suite installation with the matching alpha.38 host, the same TotalMixLike package is also
-available directly for [Mint 22 `deb`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.2-mint22-amd64.deb) and [Fedora 44 `rpm`](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/TotalMixLike-0.2.0-alpha.122-release.2-fedora44-x86_64.rpm).
+The same files are available individually for managed installations.
+For a fresh setup use the complete archive above. Keep all three packages together.
+
+| Component | Mint 22 | Fedora 44 |
+| --- | --- | --- |
+| Driver | [DEB](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/ufxplus-driver-0.1.0-alpha.39-release.1-mint22-amd64.deb) | [RPM](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/ufxplus-driver-0.1.0-alpha.39-release.1-fedora44-x86_64.rpm) |
+| Linux host, USB Settings and clock policy | [DEB](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/rme-native-host-0.1.0-alpha.39-release.1-mint22-amd64.deb) | [RPM](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/rme-native-host-0.1.0-alpha.39-release.1-fedora44-x86_64.rpm) |
+| TotalMixLike and native runtime | [DEB](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/TotalMixLike-0.2.0-alpha.123-release.1-mint22-amd64.deb) | [RPM](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/TotalMixLike-0.2.0-alpha.123-release.1-fedora44-x86_64.rpm) |
 
 Extract the archive and run these commands from its directory as your desktop
 user. The installer requests administrator authorization for package operations.
@@ -320,7 +349,7 @@ separately from package installation. [Fedora qualification notes](docs/fedora-q
 The standalone x86_64 executable opens the offline mixer using system GTK 4,
 ALSA and X11 libraries. It passed launch tests on both distributions after the
 suite was removed. Use the installed suite and its launcher for live RME device
-control and audio/MIDI. [Download the standalone TotalMixLike executable](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.10%2Brelease.1/TotalMixLike_0.2.0-alpha.122%2Brelease.2_linux-x86_64)
+control and audio/MIDI. [Download the standalone TotalMixLike executable](https://github.com/charlysound/UFXPlus-Linux/releases/download/v0.1.0-alpha.11%2Brelease.1/TotalMixLike_0.2.0-alpha.123%2Brelease.1_linux-x86_64)
 
 If the desktop is missing the runtime libraries, install the packages for your
 system.
@@ -337,26 +366,21 @@ From the download directory, verify the SHA-256, make the file executable and
 start the offline Fireface UFX+ mixer.
 
 ```sh
-file='TotalMixLike_0.2.0-alpha.122+release.2_linux-x86_64'
-printf '%s  %s\n' 'a8116a7fbf1f86f0e37a91c07c8758fac4aec7f95355bf75407f715d8e702926' "$file" | sha256sum -c - &&
+file='TotalMixLike_0.2.0-alpha.123+release.1_linux-x86_64'
+printf '%s  %s\n' '656b4e2fa68c89ddce94f166808436cccea70e1d116bb880202188c2425dce6c' "$file" | sha256sum -c - &&
   chmod +x "$file" &&
   "./$file" --offline-mixer 12345678 --offline-model ffufxp
 ```
 
-## Published baseline for alpha.10
+## Published components for alpha.11
 
 | Component | Package | Version |
 | --- | --- | --- |
-| UFX+ USB3 compatibility package | `ufxplus-driver` | `0.1.0~alpha.38+pwtest.3` |
-| Shared native USB audio/MIDI host and settings | `rme-native-host` | `0.1.0~alpha.38+pwtest.3+alsa.1+iso.1+release.1` |
-| TotalMixLike mixer and matching runtime | `oscmix-ufxplus` | `0.2.0~alpha.122+release.2` |
+| UFX+ USB3 compatibility package | `ufxplus-driver` | `0.1.0~alpha.39+release.1` |
+| Shared native USB audio/MIDI host and settings | `rme-native-host` | `0.1.0~alpha.39+release.1` |
+| TotalMixLike mixer and matching runtime | `oscmix-ufxplus` | `0.2.0~alpha.123+release.1` |
 
-- The suite pairs TotalMixLike `d24b8a9` with the alpha.38 host and the matching `rme-live-audio` USB streaming program from `a9b2b2b`.
-- The host and the matching audio programs support PipeWire operation with the ALSA kernel module unavailable. For native ALSA, both suite archives ship the DKMS module source and `rme-kernel-alsa --prepare`.
-- RME USB Settings can switch a supported UFX+ USB 3 connection between Bulk and Iso Transfer Mode. Available hardware controls remain profile-dependent.
-- TotalMixLike recalls compatible `.tmws` workspace blocks on already-open mixers. Exact serial-number matches take priority, with compatible-model matching for the remaining blocks. The offline checks cover Fireface UFX II to UFX and UFX III to UFX+.
-- Workspace and snapshot recall preserve more mixer and Matrix presentation settings, including strip state and window positions, across Old Design, New Design and Skin 1.
-- This mixer update includes UFX+ changes to DuRec status refresh, Control Room and ARC feedback, Paste Mix, and startup DSP read recovery.
+TotalMixLike `dead1e1` ships the native runtime and controls from `96c618e`.
 
 [The component lock](components.lock.json) records exact source revisions,
 package versions and checksums. [Joint release procedure](docs/joint-release.md)
@@ -367,13 +391,17 @@ The release archives passed installation, upgrade, removal and offline mixer
 launch checks in Mint 22 and Fedora 44 VMs. The public GitHub `bundle` check
 covers both package formats. Physical-device checks are reported separately
 from VM results. Full card and rate coverage, long-session stability, physical
-hotplug and suspend/resume remain areas for qualification. [Release verification](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.10%2Brelease.1)
+hotplug and suspend/resume remain areas for qualification. [Release verification](https://github.com/charlysound/UFXPlus-Linux/releases/tag/v0.1.0-alpha.11%2Brelease.1)
 
 ## Remove or build
 
 To remove the suite, close the mixer, stop the RME user services and run
 `./install.sh --uninstall` from the extracted archive. Settings are backed up
 and preserved. An active owner or busy module prevents final removal.
+Removing `rme-native-host` also removes the packaged clock module and
+`97-rme-clock.conf`. Sign out and back in to unload a running copy.
+Files added manually under a custom PipeWire prefix or in your home
+directory remain under your control.
 
 The public repository vendors the pinned DEBs used to assemble the Mint and
 Fedora archives.

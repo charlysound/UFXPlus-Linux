@@ -55,6 +55,9 @@ def main():
         helper.write_text(probe);helper.chmod(0o755)
         # The final-removal hook must not run during an upgrade.
         rpm('-U','--nodeps','--replacepkgs',*packages)
+        clock = root/'usr/lib64/pipewire-0.3/libpipewire-module-rme-clock.so'
+        loader = root/'usr/share/pipewire/pipewire.conf.d/97-rme-clock.conf'
+        assert clock.is_file() and loader.is_file()
         if (root/'var/lib/rpm-state/rme-probe/called').exists():raise AssertionError('Upgrade ran removal hook')
         helper.write_text(probe);helper.chmod(0o755)
         denied=rpm('-e','--nodeps','rme-native-host',ok=False)
@@ -63,6 +66,7 @@ def main():
         if (root/'var/lib/rpm-state/rme-probe/called').read_text()!='--remove':raise AssertionError('Wrong removal helper arguments')
         helper.write_text('#!/bin/sh\nprintf "%s" "$*" > /var/lib/rpm-state/rme-probe/called\nexit 0\n');helper.chmod(0o755)
         rpm('-e','--nodeps','rme-native-host')
+        assert not clock.exists() and not loader.exists()
         if rpm('-q','rme-native-host',ok=False).returncode==0:raise AssertionError('Package remained installed')
         print(json.dumps(dict(fixture='temporary chroot; inert kernel helper',install='pass',upgrade_preserves_dkms='pass',busy_removal_refused='pass',final_removal='pass'),indent=2))
     return 0
