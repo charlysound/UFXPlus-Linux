@@ -107,6 +107,11 @@ fi
         assert (work/'registered').is_file()
         (work/'calls').write_text('')
         dpkg('--force-depends', '-i', *[packages[name] for name in ('ufxplus-driver', 'rme-native-host', 'oscmix-ufxplus')])
+        clock = Path('/usr/lib/x86_64-linux-gnu/pipewire-0.3/libpipewire-module-rme-clock.so')
+        loader = Path('/usr/share/pipewire/pipewire.conf.d/97-rme-clock.conf')
+        assert clock.is_file() and loader.is_file()
+        settings = Path("/usr/lib/rme-native-host/settings")
+        assert (settings / "roundtrip.py").is_file() and (settings / "rme-rtl").stat().st_mode & 0o111
         assert not any(line.startswith('remove ') for line in (work/'calls').read_text().splitlines())
         for name, version in after_versions.items():
             assert subprocess.check_output(['dpkg-query', '-W', '-f=${Version}', name], text=True).strip() == version
@@ -117,6 +122,7 @@ fi
         assert Path('/usr/src/rme-pcm-0.1.0/dkms.conf').is_file(), 'Source was deleted before cleanup'
         (work/'deny').unlink()
         dpkg('--force-depends', '-r', 'rme-native-host')
+        assert not clock.exists() and not loader.exists()
         assert not (work/'registered').exists()
         assert hashlib.sha256(legacy.read_bytes()).hexdigest() == original
         dpkg('--force-depends', '-r', 'oscmix-ufxplus', 'ufxplus-driver')

@@ -1,12 +1,13 @@
 # Fedora 44 experimental release qualification
 
-## Current suite alpha.6
+## Current suite alpha.11
 
-The current component lock advances the shared host/driver to alpha26 and
-TotalMixLike to alpha82. Archive,package and lifecycle CI results for this
-combination are recorded with the release. No new Fedora hardware qualification
-is inferred from the historical observations below. CI uses isolated VM/container
-environments,with no USB controller passthrough or audible playback.
+The shared host and driver use alpha.39 and TotalMixLike uses alpha.123.
+The RPM host owns the clock module under /usr/lib64/pipewire-0.3 and its
+loader under /usr/share/pipewire/pipewire.conf.d. The shared PCM source is
+verified by hash without applying another Fedora patch. The current package
+tests use isolated VMs without USB controller passthrough. Hardware observations
+below apply only to the versions and devices named.
 
 ## Retained historical hardware qualification
 

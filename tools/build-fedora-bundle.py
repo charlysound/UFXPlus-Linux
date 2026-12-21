@@ -56,6 +56,23 @@ def deb_payload(package, destination):
         position += 60 + size + size % 2
     raise ValueError('Missing data payload')
 
+CLOCK = 'libpipewire-module-rme-clock.so'
+LOADER = 'usr/share/pipewire/pipewire.conf.d/97-rme-clock.conf'
+
+
+def stage_clock(host, inputs, libdir):
+    """Move the DEB module into the target RPM module tree, keeping the loader."""
+    if libdir != '/usr/lib64':
+        raise ValueError('Expected the Fedora x86_64 library directory')
+    src = host/'usr/lib/x86_64-linux-gnu/pipewire-0.3'/CLOCK
+    if (digest(src) != inputs['clock_module_sha256'] or
+            digest(host/LOADER) != inputs['clock_loader_sha256']):
+        raise ValueError('PipeWire clock policy differs from the pinned host')
+    dst = host/libdir.lstrip('/')/'pipewire-0.3'/CLOCK
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    src.rename(dst)
+
+
 def build(output, fedora):
     if fedora != '44':
         raise ValueError('This adapter is qualified for Fedora44 only')
@@ -84,18 +101,11 @@ def build(output, fedora):
         patch_root=ROOT/'packaging/fedora/patches'
         module_patch=json.loads((patch_root/'source.json').read_text())
         kernel_source=payloads['host']/'usr/src/rme-pcm-0.1.0/rme_pcm.c'
-        patch_file=patch_root/'rme-pcm-modern-kernel.patch'
-        if digest(patch_file) != module_patch['patch_sha256']:
-            raise ValueError('Pinned compatibility patch differs')
-        # Current Mint hosts already carry the shared fix. Accept only the
-        # established before/after hashes; never patch an unknown source.
-        source_hash = digest(kernel_source)
-        if source_hash == module_patch['before_sha256']:
-            subprocess.run(['git','apply','--whitespace=error','-p2',str(patch_file)],cwd=kernel_source.parent,check=True)
-        elif source_hash != module_patch['after_sha256']:
+        if (module_patch['commit'] != manifest['components']['host']['commit'] or
+                digest(kernel_source) != module_patch['after_sha256']):
             raise ValueError('Linux module source differs from pinned shared source')
-        if digest(kernel_source) != module_patch['after_sha256']:
-            raise ValueError('Linux module patch result mismatch')
+        libdir = subprocess.check_output(['rpm', '--eval', '%{_libdir}'], text=True).strip()
+        stage_clock(payloads['host'], manifest['components']['host']['build_inputs'], libdir)
         common = payloads['host']/'usr/lib/rme-native-host/install/rme_kernel_lifecycle.py'
         if digest(common) != manifest['components']['host']['build_inputs']['shared_lifecycle_sha256']:
             raise ValueError('Shared lifecycle guard differs from the pinned host')

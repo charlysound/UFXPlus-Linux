@@ -40,6 +40,16 @@ class FedoraTests(unittest.TestCase):
             self.assertEqual(builder.digest(root/'usr/src/rme-pcm-0.1.0/rme_pcm.c'),known['after_sha256'])
             self.assertEqual(builder.digest(root/'usr/lib/rme-native-host/ufxplus-rate-guarded'),host['build_inputs']['rate_binary_sha256'])
 
+            mod = root/'usr/lib/x86_64-linux-gnu/pipewire-0.3'/builder.CLOCK
+            self.assertIn(builder.CLOCK[:-3], (root/builder.LOADER).read_text())
+            self.assertEqual(mod.read_bytes()[:4], b'\x7fELF')
+            with self.assertRaises(ValueError):
+                builder.stage_clock(root, dict(host['build_inputs'], clock_module_sha256='0'*64), '/usr/lib64')
+            builder.stage_clock(root, host['build_inputs'], '/usr/lib64')
+            self.assertFalse(mod.exists())
+            self.assertEqual(builder.digest(root/'usr/lib64/pipewire-0.3'/builder.CLOCK),
+                             host['build_inputs']['clock_module_sha256'])
+
     def test_actual_manifest_rejects_corrupted_rpm_before_query_or_transaction(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'packages').mkdir()
